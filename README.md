@@ -3,6 +3,8 @@
 
 Publishes one Maven project by invoking `mvn --batch-mode --no-transfer-progress -f <pom> deploy`. Configure the deployment destination and credentials using Maven's normal POM and `settings.xml`; this plugin does not put credentials in command-line arguments. Maven Central requires an appropriate Central publishing plugin configured in the project.
 
+Use the native binary with Maven installed on `PATH`. No container image is published.
+
 For safety, the POM must contain exactly one literal project version matching the semrel release version and one `artifactId`. Inherited or property-based versions and multi-module projects are not supported. Maven and its configured build plugins are responsible for packaging, signing and deploying.
 
 ```yaml
