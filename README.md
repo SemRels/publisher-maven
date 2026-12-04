@@ -8,7 +8,7 @@ For safety, the POM must contain exactly one literal project version matching th
 ```yaml
 plugins:
   - uses: "@semrel/publisher-maven"
-    phase: publish
+    phase: release
     args:
       pom: pom.xml
 ```
