@@ -17,6 +17,14 @@ plugins:
 
 `SEMREL_PLUGIN_POM` defaults to `pom.xml`. The version comes from `SEMREL_VERSION`, falling back to `SEMREL_NEXT_VERSION`, with a leading `v` removed. `SEMREL_DRY_RUN=true` validates the POM and prints the command without running Maven or deploying anything.
 
+## Installation
+
+```sh
+semrel plugin install @semrel/publisher-maven
+```
+
+This installs the binary from the registry and records its checksums in `.semrel.lock`. See the [plugin documentation](https://www.semrel.io/plugins/publishers/publisher-maven/) for configuration, prerequisites, and dry-run behavior.
+
 ## Development
 
 ```sh
