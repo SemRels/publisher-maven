@@ -14,12 +14,18 @@ Maven Central requires an appropriate Central publishing plugin configured in
 the project.
 
 This plugin is distributed as the standalone Go binary
-`semrel-plugin-publisher-maven`. Semrel executes the binary as a subprocess,
-provides plugin configuration through `SEMREL_PLUGIN_*` environment variables,
-provides release context through `SEMREL_*` environment variables, reads
-standard output, and treats exit code `0` as success and any non-zero exit code
-as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
-`$PATH`.
+`semrel-plugin-publisher-maven`. semrel starts it as a gRPC plugin and calls
+its `PublisherPlugin.Publish` RPC (see [Protocol](#protocol)). Install the
+binary in `~/.semrel/plugins/` or anywhere on your `$PATH`.
+
+## Protocol
+
+This plugin speaks only the semrel gRPC plugin protocol
+([ADR-001](https://github.com/SemRels/semrel/blob/main/docs/adr/ADR-001-grpc-plugin-transport.md),
+hashicorp/go-plugin). It requires semrel 0.33.0 or later. The legacy
+env/stdout/exit-code protocol is no longer supported: running the binary
+directly only answers `--version` and `--info`; otherwise it prints a hint and
+exits with code 2.
 
 ## Installation
 
@@ -72,9 +78,9 @@ plugins:
 ## Options
 
 Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
-passes each entry to the plugin as the environment variable shown in the table,
-so you can also set that variable directly (for example in your CI environment)
-instead of using `args`.
+passes `args` to the plugin in the gRPC release context. You can also set the
+environment variable shown in the table (for example in your CI environment)
+instead of using `args`; an entry in `args` takes precedence.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -85,17 +91,30 @@ instead of using `args`.
 For safety, the POM must contain exactly one literal project version matching
 the release version and one `artifactId`. Inherited or property-based versions
 and multi-module projects are not supported. Maven and its configured build
-plugins are responsible for packaging, signing and deploying. With
-`SEMREL_DRY_RUN=true` the plugin validates the POM and prints the command
-without running Maven or deploying anything.
+plugins are responsible for packaging, signing and deploying. In a dry run
+(`semrel release --dry-run`) the plugin validates the POM and reports the
+command without running Maven or deploying anything.
 
-## `SEMREL_*` release context used
+After a deployment the `Publish` response lists the deployed POM as
+`<absolute-pom-path>@<version>`.
 
-| Variable | Description |
+## Release context used
+
+The plugin reads these fields of the gRPC release context:
+
+| Field | Description |
 | --- | --- |
-| `SEMREL_VERSION` | Release version; a leading `v` is removed. |
-| `SEMREL_NEXT_VERSION` | Fallback for `SEMREL_VERSION` when that is empty. |
-| `SEMREL_DRY_RUN` | Boolean (`true`/`false`); when true the command is previewed instead of executed. |
+| `version` | Release version; a leading `v` is removed. |
+| `next_version` | Fallback for `version` when that is empty. |
+| `dry_run` | When true the command is previewed instead of executed. |
+
+## Testing
+
+Call the plugin through semrel instead of running the binary directly:
+
+```sh
+semrel plugin call ./bin/plugin --phase release --version 1.2.3 --arg pom=pom.xml --dry-run
+```
 
 ## License
 
